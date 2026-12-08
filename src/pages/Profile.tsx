@@ -67,7 +67,7 @@ export default function Profile() {
             }}
           >
             <button
-              onClick={() => { setMenuOpen(false); window.location.href = 'mailto:hsw365media@gmail.com?subject=SpeekZone%20Report'; }}
+              onClick={() => { setMenuOpen(false); window.location.href = 'mailto:info@hsw365.net?subject=SpeekZone%20Report'; }}
               className="flex items-center gap-2 px-4 py-3 w-full"
               style={{
                 color: '#334155', fontWeight: 700, fontSize: 14,

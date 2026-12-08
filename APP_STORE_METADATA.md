@@ -28,7 +28,7 @@ Subscriptions are billed monthly through your Apple ID. Cancel anytime in Apple 
 
 Built by creators, for creators. SpeekZone is powered by HSW365Media.
 
-Contact: hsw365media@gmail.com
+Contact: info@hsw365.net
 
 ## KEYWORDS (100 chars max — comma separated)
 voice,community,live,rooms,talk,creator,social,audio,video,clips,chat,verified

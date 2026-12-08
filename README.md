@@ -143,5 +143,5 @@ In-app account deletion: Profile → menu icon (top right) → Delete Account.
 ---
 
 ## Contact
-hsw365media@gmail.com · Cash App $hsw365
+info@hsw365.net · Cash App $hsw365
 © 2026 SpeekZone · HOODSTAR ENT LLC · HSW365Media

@@ -115,7 +115,7 @@ a.payopt:hover{border-color:var(--blue);background:var(--blueBg)}
 .paybig{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-height:64px;border-radius:14px;font-weight:700;font-size:17px;color:#fff;text-decoration:none;margin-bottom:10px;cursor:pointer;border:0}
 .paybig small{font-size:13px;font-weight:500;opacity:.85}
 .paybig.cash{background:#00C244}.paybig.cash:hover{background:#00A83B}
-.paybig.zelle{background:#6D1ED4}.paybig.zelle:hover{background:#5A17B2}
+.paybig.card{background:#111;border:1px solid #444}.paybig.card:hover{background:#222}.paybig.zelle{background:#6D1ED4}.paybig.zelle:hover{background:#5A17B2}
 .mbd .btn-green{display:block;width:100%;height:48px;font-size:16px}
 
 .top{position:fixed;top:0;left:0;right:0;z-index:50;height:56px;background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.1);display:flex;align-items:center;padding:0 16px}
@@ -383,6 +383,7 @@ a.payopt:hover{border-color:var(--blue);background:var(--blueBg)}
   <div class="mhd"><h2>Get Verified</h2><p>$9.99 a month. Keeps your account active and adds the verified check next to your name.</p><button class="x" data-close aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="mbd">
     <a class="paybig cash" id="payCash" href="https://cash.app/$hsw365/9.99" target="_blank" rel="noopener"><span>Pay $9.99 with Cash App</span><small>$hsw365</small></a>
+    <a class="paybig card" id="payCard" href="https://hsw365.net/cart/48114654347425:1" target="_blank" rel="noopener"><span>Pay $9.99 by card</span><small>Card, Apple Pay or PayPal on hsw365.net</small></a>
     <button class="paybig zelle" id="payZelle" type="button"><span>Pay $9.99 with Zelle</span><small id="zelleNote">856-796-8081 &middot; tap to copy the number</small></button>
     <div class="lerr" id="payErr"></div>
     <p class="terms" style="text-align:center;margin-top:14px">Your account stays open while we confirm your payment, usually the same day.</p>

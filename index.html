@@ -329,6 +329,7 @@ html:not(.hsw-owner) [data-hsw-vip]{display:none!important}
   .mbox{border-radius:0;max-width:none;min-height:100%}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.pmed{display:block;width:100%;max-height:620px;object-fit:contain;background:#000}
 </style>
 <link rel="canonical" href="https://speekzone.com/">
 <meta name="twitter:card" content="summary_large_image">
@@ -503,9 +504,8 @@ html:not(.hsw-owner) [data-hsw-vip]{display:none!important}
 <script>
 (function(){
 "use strict";
-var API="https://lsxdlmrjrcivxwgfkpop.supabase.co/rest/v1";
-var KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxzeGRsbXJqcmNpdnh3Z2ZrcG9wIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODgxMjY1NTcsImV4cCI6MjEwMzcwMjU1N30.F34TbogHzNEjgS22oIicHZ71HMOqOkJ-Z9uBsYOoT6s";
-var HDR={"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"};
+var API="https://hsw365-chat.onrender.com/speekzone";
+var HDR={"Content-Type":"application/json"};
 var PAGE=20,STORE="speekzone_key",MAX=1000;
 function $(id){return document.getElementById(id)}
 var S={token:null,me:null,view:"home",handle:null,prof:null,posts:{},lists:{feed:[],pfeed:[]},cursor:{feed:{},pfeed:{}},pending:[]};
@@ -714,7 +714,8 @@ function postHTML(p){
       '<div class="who"><span class="nm" data-h="'+h+'">'+esc(nm)+(p.verified?VB:"")+'</span><div class="meta"><a data-h="'+h+'">@'+h+'</a><span>&middot;</span><span title="'+esc(new Date(p.created_at).toLocaleString())+'" data-ts="'+esc(p.created_at)+'">'+ago(p.created_at)+'</span><span>&middot;</span><span title="Members">'+PPL+'</span></div></div>'+
       '<button class="dots" data-menu="'+p.id+'" aria-label="Post options"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>'+
     '</div>'+
-    '<div class="ptxt'+(big?" big":"")+'">'+esc(p.body)+'</div>'+
+    (p.body?'<div class="ptxt'+(big&&!p.media_kind?" big":"")+'">'+esc(p.body)+'</div>':"")+
+    (p.media_kind==="video"?'<video class="pmed" src="'+esc(p.media_url)+'#t=0.1" controls playsinline preload="metadata"></video>':p.media_kind==="image"?'<img class="pmed" src="'+esc(p.media_url)+'" alt="" loading="lazy">':"")+
     '<div class="pstats">'+statsHTML(p)+'</div>'+
     '<div class="pacts"><button class="pact'+(p.liked?" on":"")+'" data-like="'+p.id+'">'+likeBtn(p)+'</button><button class="pact" data-cmt="'+p.id+'">'+CMT+'Comment</button><button class="pact" data-share="'+p.id+'">'+SHR+'Share</button></div>'+
     '<div class="cmts hide" data-cmts="'+p.id+'"></div>'+
@@ -779,7 +780,7 @@ function share(id){
 }
 function postMenu(btn){
   document.querySelectorAll(".pmenu").forEach(function(m){m.remove()});
-  var p=S.posts[btn.dataset.menu],mine=p.author_id===S.me.id,m=document.createElement("div");m.className="pmenu";
+  var p=S.posts[btn.dataset.menu],mine=p.author_id===S.me.id||S.me.owner,m=document.createElement("div");m.className="pmenu";
   m.innerHTML=(mine?'<button data-del="'+p.id+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Delete post</button>':"")+
     '<button data-copy="'+p.id+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Copy text</button>'+
     '<button data-h="'+esc(p.author_handle)+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>View profile</button>';
@@ -802,7 +803,7 @@ function delComment(cid,pid){
 
 /* comments */
 function cmtHTML(c,pid){
-  var p=S.posts[pid],canDel=S.me&&(c.author_id===S.me.id||(p&&p.author_id===S.me.id));
+  var p=S.posts[pid],canDel=S.me&&(S.me.owner||c.author_id===S.me.id||(p&&p.author_id===S.me.id));
   return '<div class="cmt" data-c="'+c.id+'">'+av(c.author_handle,c.display_name,"a32",true)+
     '<div style="min-width:0"><div class="bub"><div class="nm" data-h="'+esc(c.author_handle)+'">'+esc(c.display_name||c.author_handle)+(c.verified?VB:"")+'</div><div class="tx">'+esc(c.body)+'</div></div>'+
     '<div class="cmeta"><span title="'+esc(new Date(c.created_at).toLocaleString())+'">'+cago(c.created_at)+'</span>'+(canDel?'<button data-dcm="'+c.id+'" data-p="'+pid+'">Delete</button>':"")+'</div></div></div>';
@@ -860,7 +861,7 @@ setInterval(loadContacts,90000);
 
 /* owner: HSW365 owner-login.js PIN gives VIP all access. sz-owner re-checks the owner token server-side and
    opens the owner's own verified account, so the PIN is the only thing needed to sign in. */
-var OWNER_FN="https://lsxdlmrjrcivxwgfkpop.supabase.co/functions/v1/sz-owner",ownerTried=false;
+var OWNER_FN=API+"/owner",ownerTried=false;
 function ownerEnter(manual){
   if(!window.HSW_OWNER||!window.HSW_OWNER_TOKEN||S.token)return;
   if(ownerTried&&!manual)return;ownerTried=true;

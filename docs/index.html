@@ -392,7 +392,7 @@ html:not(.hsw-owner) [data-hsw-vip]{display:none!important}
         <label class="big" id="dropZone">
           <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
           <h3>Select a video to upload</h3>
-          <p>MP4, MOV or WebM · up to 100 MB<br>Vertical 9:16 looks best</p>
+          <p>MP4, MOV or WebM · up to 60 seconds<br>Vertical 9:16 looks best</p>
           <input type="file" id="fileIn" accept="video/mp4,video/quicktime,video/webm,image/jpeg,image/png,image/webp,image/gif" hidden>
         </label>
         <div class="row">
@@ -441,9 +441,8 @@ html:not(.hsw-owner) [data-hsw-vip]{display:none!important}
 <script>
 (function(){
 "use strict";
-var BASE="https://lsxdlmrjrcivxwgfkpop.supabase.co",API=BASE+"/rest/v1",FN=BASE+"/functions/v1";
-var KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxzeGRsbXJqcmNpdnh3Z2ZrcG9wIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODgxMjY1NTcsImV4cCI6MjEwMzcwMjU1N30.F34TbogHzNEjgS22oIicHZ71HMOqOkJ-Z9uBsYOoT6s";
-var HDR={"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"};
+var API="https://hsw365-chat.onrender.com/speekzone";
+var HDR={"Content-Type":"application/json"};
 var STORE="speekzone_key",PAGE=8;
 function $(id){return document.getElementById(id)}
 var S={token:null,me:null,view:"home",mode:"foryou",posts:{},muted:true,feeds:{},prof:null};
@@ -638,7 +637,7 @@ function slideHTML(p){
       '<button class="ab'+(p.liked?" on":"")+'" data-like aria-label="Like"><span class="ic">'+I.heart+'</span><span data-lc>'+k(p.likes)+'</span></button>'+
       '<button class="ab" data-cmt aria-label="Comments"><span class="ic">'+I.cmt+'</span><span data-cc>'+k(p.comments)+'</span></button>'+
       '<button class="ab" data-share aria-label="Share"><span class="ic">'+I.share+'</span><span>Share</span></button>'+
-      (me?'<button class="ab" data-del aria-label="Delete"><span class="ic">'+I.trash+'</span><span>Delete</span></button>':"")+
+      (me||(S.me&&S.me.owner)?'<button class="ab" data-del aria-label="Delete"><span class="ic">'+I.trash+'</span><span>Delete</span></button>':"")+
       '<div class="disc">'+av(p.author_handle,p.display_name,24)+'</div>'+
     '</div>'+(isv?'<div class="prog"><i></i></div>':"")+
   '</div></div>';
@@ -744,7 +743,7 @@ function delPost(id){
 /* comments */
 var cmtPost=null;
 function cmtHTML(c){
-  var p=S.posts[cmtPost],canDel=S.me&&(c.author_handle===S.me.handle||(p&&p.author_handle===S.me.handle));
+  var p=S.posts[cmtPost],canDel=S.me&&(S.me.owner||c.author_handle===S.me.handle||(p&&p.author_handle===S.me.handle));
   return '<div class="cmt"><div data-h="'+esc(c.author_handle)+'" style="cursor:pointer">'+av(c.author_handle,c.display_name,36)+'</div><div class="bd"><div class="nm" data-h="'+esc(c.author_handle)+'">'+esc(c.display_name||c.author_handle)+(c.verified?VB:"")+'</div><div class="tx">'+capHTML(c.body)+'</div><div class="mt"><span>'+esc(cago(c.created_at))+'</span>'+(canDel?'<button data-dcm="'+c.id+'">Delete</button>':"")+'</div></div></div>';
 }
 function cTitle(p){$("cmtTitle").textContent=k(p.comments)+" comment"+(+p.comments===1?"":"s")}
@@ -897,6 +896,35 @@ $("bgs").addEventListener("click",function(e){var b=e.target.closest("[data-bg]"
 function paintTextPrev(){var t=$("cCap").value;$("cPrev").innerHTML='<div class="textcard" style="background:linear-gradient(160deg,'+BGS[C.bg]+')"><p class="'+(t.length>140?"sm":"")+'">'+(t?capHTML(t):'<span style="opacity:.5">Your text here</span>')+'</p></div>'}
 function updCnt(){$("cCnt").textContent=$("cCap").value.length+"/"+(C.text?990:2200);if(C.text)paintTextPrev()}
 $("cCap").addEventListener("input",updCnt);
+/* Files are kept under 3 MB so every clip loads fast: photos are resized, bigger videos are re-recorded at a lower bitrate on this device. */
+var CAP=2.9*1024*1024;
+function shrink(f,kind,tell){
+  if(f.size<=CAP)return Promise.resolve(f);
+  if(kind==="image")return createImageBitmap(f).then(function(b){
+    var z=Math.min(1,1440/Math.max(b.width,b.height)),c=document.createElement("canvas");c.width=Math.round(b.width*z);c.height=Math.round(b.height*z);c.getContext("2d").drawImage(b,0,0,c.width,c.height);
+    return new Promise(function(res,rej){c.toBlob(function(o){o&&o.size<=CAP?res(o):rej(new Error("That photo is too big. Try another one."))},"image/jpeg",.82)})
+  },function(){throw new Error("That photo can't be opened here. Try a JPG or PNG.")});
+  return new Promise(function(res,rej){
+    var mt=window.MediaRecorder&&["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4","video/webm;codecs=vp8,opus","video/webm"].filter(function(t){return MediaRecorder.isTypeSupported(t)})[0];
+    var c=document.createElement("canvas");if(!mt||!c.captureStream)return rej(new Error("Clips over 3 MB can't be shrunk on this browser. Pick a shorter one."));
+    var v=document.createElement("video"),ac,url=URL.createObjectURL(f),done=false;
+    function stop(e,o){if(done)return;done=true;v.pause();URL.revokeObjectURL(url);if(ac)ac.close().catch(function(){});e?rej(new Error(e)):res(o)}
+    v.playsInline=true;v.preload="auto";v.src=url;v.onerror=function(){stop("That video can't be opened here. Try an MP4.")};
+    try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(_){}
+    v.onloadeddata=function(){
+      v.onloadeddata=null;if(!isFinite(v.duration)||v.duration>61)return stop("Clips can be up to 60 seconds. Trim it and try again.");
+      var z=Math.min(1,(v.duration>30?640:854)/Math.max(v.videoWidth,v.videoHeight));c.width=Math.round(v.videoWidth*z/2)*2;c.height=Math.round(v.videoHeight*z/2)*2;
+      var g=c.getContext("2d"),st=c.captureStream(24),parts=[],rec;
+      if(ac)try{var out=ac.createMediaStreamDestination();ac.createMediaElementSource(v).connect(out);out.stream.getAudioTracks().forEach(function(t){st.addTrack(t)})}catch(_){}
+      rec=new MediaRecorder(st,{mimeType:mt,audioBitsPerSecond:64000,videoBitsPerSecond:Math.min(1500000,Math.max(200000,CAP*8*.8/v.duration-64000))});
+      rec.ondataavailable=function(e){if(e.data.size)parts.push(e.data)};
+      rec.onstop=function(){var o=new Blob(parts,{type:mt.split(";")[0]});o.size&&o.size<=CAP?stop(null,o):stop("That clip is still too big. Try a shorter one.")};
+      (function draw(){if(done)return;g.drawImage(v,0,0,c.width,c.height);if(v.duration)tell(Math.min(99,Math.round(v.currentTime/v.duration*100)));setTimeout(draw,1000/24)})();
+      v.onended=function(){if(rec.state!=="inactive")rec.stop()};
+      (ac?ac.resume():Promise.resolve()).then(function(){return v.play()}).then(function(){rec.start(500)}).catch(function(){stop("Tap Post again to get your video ready.")});
+    };
+  });
+}
 function posted(msg){toast(msg);resetCreate();openProfile(S.me.handle)}
 $("cPost").addEventListener("click",function(){
   var cap=$("cCap").value.trim(),btn=$("cPost");$("cErr").textContent="";
@@ -909,16 +937,14 @@ $("cPost").addEventListener("click",function(){
   }
   if(!C.file){$("cErr").textContent="Pick a video first.";return}
   busy(btn,true,"Post");$("cDiscard").disabled=true;$("upWrap").classList.remove("hide");$("upTxt").textContent="Preparing upload...";
-  fetch(FN+"/sz-upload",{method:"POST",headers:HDR,body:JSON.stringify({token:S.token,type:C.file.type,size:C.file.size})})
-  .catch(function(){throw new Error("Can't connect. Check your internet and try again.")})
-  .then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok){var e=new Error(j.message==="payment_required"?"Your free period ended.":(j.message||"Upload failed"));e.code=j.code;throw e}return j})})
-  .then(function(up){
+  shrink(C.file,C.kind,function(pc){$("upBar").style.width=pc+"%";$("upTxt").textContent="Getting your video ready "+pc+"%"})
+  .then(function(blob){
     return new Promise(function(res,rej){
-      var x=new XMLHttpRequest();x.open("PUT",up.uploadUrl);x.setRequestHeader("Content-Type",C.file.type);
+      var x=new XMLHttpRequest();x.open("PUT",API+"/file");x.setRequestHeader("Content-Type",(blob.type||C.file.type).split(";")[0]);x.setRequestHeader("Authorization","Bearer "+S.token);
       x.upload.onprogress=function(e){if(e.lengthComputable){var pc=Math.round(e.loaded/e.total*100);$("upBar").style.width=pc+"%";$("upTxt").textContent="Uploading "+pc+"%"}};
-      x.onload=function(){x.status<300?res(up):rej(new Error("Upload failed ("+x.status+"). Try again."))};
+      x.onload=function(){var j={};try{j=JSON.parse(x.responseText)}catch(_){}if(x.status<300)return res(j);var e=new Error(j.message==="payment_required"?"Your free period ended.":j.message||"Upload failed. Try again.");e.code=j.code;rej(e)};
       x.onerror=function(){rej(new Error("Upload interrupted. Check your connection."))};
-      x.send(C.file);
+      x.send(blob);
     });
   })
   .then(function(up){$("upBar").style.width="100%";$("upTxt").textContent="Publishing...";return rpc("sz_post_media",{p_token:S.token,p_body:cap,p_media_url:up.publicUrl,p_kind:C.kind,p_sound:$("cSnd").value.trim()||null})})
@@ -934,7 +960,7 @@ function ownerEnter(manual){
   if(!window.HSW_OWNER||!window.HSW_OWNER_TOKEN||S.token)return;
   if(ownerTried&&!manual)return;ownerTried=true;
   var b=$("ownerGo");busy(b,true,"Continue as owner · VIP");
-  fetch(FN+"/sz-owner",{method:"POST",headers:HDR,body:JSON.stringify({token:window.HSW_OWNER_TOKEN})})
+  fetch(API+"/owner",{method:"POST",headers:HDR,body:JSON.stringify({token:window.HSW_OWNER_TOKEN})})
   .catch(function(){throw new Error("Can't connect. Check your internet and try again.")})
   .then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok||!j||!j.token)throw new Error(r.status===404&&!(j&&j.message)?"Owner sign-in isn't switched on yet. Log in with your email this time.":(j&&j.message)||"Owner sign-in failed. Try again.");return j})})
   .then(function(p){if(!S.token)enter(p,"VIP all access is on, @"+p.handle)})

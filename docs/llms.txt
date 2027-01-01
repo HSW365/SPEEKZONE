@@ -1,10 +1,11 @@
 # SpeekZone
 
-> Social video app with no algorithm. Just people.
+> SpeekZone is the free speech short video app. No algorithm: every post shows in order, newest first. Free to join and use forever; an optional blue verified check is $9.99 a month.
 
-Built by HSW365 Media LLC (Elvin Torres Sr., Hoodstar365).
+Built by HSW365 Media LLC (Elvin Torres Sr., Hoodstar365, Instagram @hoodstar365).
 
 ## Pages
-- https://speekzone.com/
-- https://speekzone.com/privacy/
-- https://speekzone.com/support/
+- https://hsw365.github.io/SPEEKZONE/ : sign up or log in
+- https://hsw365.github.io/SPEEKZONE/?u=hoodstar365 : Hoodstar365's SpeekZone page
+- https://hsw365.github.io/SPEEKZONE/support/ : help
+- https://hsw365.github.io/SPEEKZONE/privacy/ : privacy policy
